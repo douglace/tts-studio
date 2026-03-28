@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/tts-core", "crates/tts-cli"]
+members = ["crates/tts-core", "crates/tts-cli", "crates/tts-app/src-tauri"]
 resolver = "2"
 
 [workspace.package]
