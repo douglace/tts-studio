@@ -1,5 +1,6 @@
 pub mod edge_tts;
 pub mod fish_speech;
+pub mod google_tts;
 pub mod kokoro;
 
 use crate::types::{AudioData, SynthRequest, Voice};

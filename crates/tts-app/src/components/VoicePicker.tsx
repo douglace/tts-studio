@@ -13,6 +13,7 @@ const ENGINE_STYLES: Record<string, { label: string; bg: string; text: string }>
   "kokoro": { label: "Kokoro", bg: "bg-emerald-500/20", text: "text-emerald-400" },
   "edge-tts": { label: "Edge", bg: "bg-blue-500/20", text: "text-blue-400" },
   "fish-speech": { label: "Fish", bg: "bg-purple-500/20", text: "text-purple-400" },
+  "google-tts": { label: "Google", bg: "bg-amber-500/20", text: "text-amber-400" },
 };
 
 function EngineBadge({ engine }: { engine: string }) {

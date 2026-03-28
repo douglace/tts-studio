@@ -68,6 +68,17 @@ export default function SettingsPage() {
         />
         <span className="text-xs text-zinc-600">Local Kokoro-FastAPI server. 100% gratuit, illimité, offline. Qualité #1.</span>
       </label>
+      <label className="block space-y-1">
+        <span className="text-sm text-zinc-400">Google Cloud TTS API Key</span>
+        <input
+          type="password"
+          value={config.google_tts_api_key || ""}
+          onChange={(e) => setConfig({ ...config, google_tts_api_key: e.target.value || null })}
+          placeholder="Clé API Google Cloud"
+          className="w-full bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm"
+        />
+        <span className="text-xs text-zinc-600">1M caractères/mois gratuit (WaveNet). Voix Studio ultra-naturelles.</span>
+      </label>
       <button onClick={handleSave} className="bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded text-sm font-medium">
         {saved ? "Saved!" : "Save settings"}
       </button>

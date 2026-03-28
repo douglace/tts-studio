@@ -17,6 +17,7 @@ hound = { workspace = true }
 rodio = { workspace = true }
 dirs = { workspace = true }
 reqwest = { workspace = true }
+base64 = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }

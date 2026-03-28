@@ -103,6 +103,9 @@ async fn main() -> anyhow::Result<()> {
     if let Some(ref endpoint) = config.kokoro_endpoint {
         registry.register(Box::new(tts_core::engine::kokoro::KokoroEngine::new(endpoint.clone())));
     }
+    if let Some(ref api_key) = config.google_tts_api_key {
+        registry.register(Box::new(tts_core::engine::google_tts::GoogleTtsEngine::new(api_key.clone())));
+    }
 
     match cli.command {
         Commands::Voices { lang, engine } => {

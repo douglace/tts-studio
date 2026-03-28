@@ -15,6 +15,7 @@ pub struct Config {
     pub max_concurrent_jobs: usize,
     pub fish_api_key: Option<String>,
     pub kokoro_endpoint: Option<String>,
+    pub google_tts_api_key: Option<String>,
 }
 
 impl Default for Config {
@@ -32,6 +33,7 @@ impl Default for Config {
             max_concurrent_jobs: 2,
             fish_api_key: None,
             kokoro_endpoint: None,
+            google_tts_api_key: None,
         }
     }
 }

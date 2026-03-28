@@ -27,4 +27,5 @@ export interface AppConfig {
   max_concurrent_jobs: number;
   fish_api_key: string | null;
   kokoro_endpoint: string | null;
+  google_tts_api_key: string | null;
 }
