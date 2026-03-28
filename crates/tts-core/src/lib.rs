@@ -1,6 +1,8 @@
 pub mod types;
+pub mod engine;
 
 pub use types::*;
+pub use engine::{Engine, EngineRegistry};
 
 pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
