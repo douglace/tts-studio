@@ -1,6 +1,7 @@
 pub mod audio;
 pub mod engine;
 pub mod playback;
+pub mod text;
 pub mod types;
 
 pub use types::*;
