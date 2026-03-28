@@ -1,0 +1,13 @@
+[package]
+name = "tts-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "tts"
+path = "src/main.rs"
+
+[dependencies]
+tts-core = { path = "../tts-core" }
+tokio = { workspace = true }
+anyhow = { workspace = true }
