@@ -5,6 +5,7 @@ pub mod playback;
 pub mod queue;
 pub mod script;
 pub mod script_parser;
+pub mod script_renderer;
 pub mod text;
 pub mod types;
 
