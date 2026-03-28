@@ -53,6 +53,30 @@ enum Commands {
     },
     /// Lister les moteurs installés
     Engines,
+    /// Générer un audio multi-voix à partir d'un script
+    Render {
+        /// Fichier script (.txt)
+        #[arg(short, long)]
+        script: Option<String>,
+        /// Texte balisé inline
+        #[arg(short, long)]
+        text: Option<String>,
+        /// Fichier de personnages (.toml)
+        #[arg(short, long)]
+        characters: Option<String>,
+        /// Fichier de sortie
+        #[arg(short, long)]
+        output: Option<String>,
+        /// Format de sortie
+        #[arg(long)]
+        format: Option<String>,
+        /// Pause par défaut entre répliques (secondes)
+        #[arg(long, default_value_t = 0.5)]
+        default_pause: f32,
+        /// Lister les personnages détectés sans générer
+        #[arg(long)]
+        list_characters: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -93,6 +117,13 @@ async fn main() -> anyhow::Result<()> {
         },
         Commands::Engines => {
             commands::engines::run(&registry);
+        }
+        Commands::Render {
+            script, text, characters, output, format, default_pause, list_characters,
+        } => {
+            commands::render::run(
+                &registry, &config, script, text, characters, output, format, default_pause, list_characters,
+            ).await?;
         }
     }
 

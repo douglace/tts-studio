@@ -13,3 +13,4 @@ tokio = { workspace = true }
 anyhow = { workspace = true }
 clap = { workspace = true }
 colored = { workspace = true }
+chrono = { workspace = true }
