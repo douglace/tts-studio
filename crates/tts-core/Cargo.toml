@@ -12,3 +12,4 @@ anyhow = { workspace = true }
 uuid = { workspace = true }
 chrono = { workspace = true }
 async-trait = { workspace = true }
+msedge-tts = { workspace = true }
