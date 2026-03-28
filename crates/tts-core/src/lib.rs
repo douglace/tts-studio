@@ -1,3 +1,7 @@
+pub mod types;
+
+pub use types::*;
+
 pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
 }
