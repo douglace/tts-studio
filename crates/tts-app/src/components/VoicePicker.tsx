@@ -8,6 +8,22 @@ interface VoicePickerProps {
   onSelect: (voiceId: string) => void;
 }
 
+// Engine badge styles
+const ENGINE_STYLES: Record<string, { label: string; bg: string; text: string }> = {
+  "kokoro": { label: "Kokoro", bg: "bg-emerald-500/20", text: "text-emerald-400" },
+  "edge-tts": { label: "Edge", bg: "bg-blue-500/20", text: "text-blue-400" },
+  "fish-speech": { label: "Fish", bg: "bg-purple-500/20", text: "text-purple-400" },
+};
+
+function EngineBadge({ engine }: { engine: string }) {
+  const style = ENGINE_STYLES[engine] || { label: engine, bg: "bg-zinc-500/20", text: "text-zinc-400" };
+  return (
+    <span className={`${style.bg} ${style.text} text-[9px] font-medium px-1.5 py-0.5 rounded-full shrink-0 uppercase tracking-wider`}>
+      {style.label}
+    </span>
+  );
+}
+
 // Group voices by language family
 function groupByLang(voices: Voice[]): Record<string, Voice[]> {
   const groups: Record<string, Voice[]> = {};
@@ -48,6 +64,7 @@ export default function VoicePicker({ voices, selectedId, onSelect }: VoicePicke
   const [search, setSearch] = useState("");
   const [previewingId, setPreviewingId] = useState<string | null>(null);
   const [langFilter, setLangFilter] = useState<string | null>(null);
+  const [engineFilter, setEngineFilter] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
 
   // Close on outside click
@@ -63,15 +80,20 @@ export default function VoicePicker({ voices, selectedId, onSelect }: VoicePicke
 
   const selected = voices.find((v) => v.id === selectedId);
 
+  // Available engines from voices
+  const availableEngines = [...new Set(voices.map((v) => v.engine))];
+
   // Filter voices
   const filtered = voices.filter((v) => {
+    if (engineFilter && v.engine !== engineFilter) return false;
     if (langFilter && !v.lang.startsWith(langFilter.split("-")[0])) return false;
     if (!search) return true;
     const q = search.toLowerCase();
     return (
       v.id.toLowerCase().includes(q) ||
       v.name.toLowerCase().includes(q) ||
-      v.lang.toLowerCase().includes(q)
+      v.lang.toLowerCase().includes(q) ||
+      v.engine.toLowerCase().includes(q)
     );
   });
 
@@ -112,6 +134,7 @@ export default function VoicePicker({ voices, selectedId, onSelect }: VoicePicke
       >
         {selected ? (
           <>
+            <EngineBadge engine={selected.engine} />
             <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${selected.gender === "Male" ? "bg-blue-400" : selected.gender === "Female" ? "bg-pink-400" : "bg-zinc-400"}`} />
             <span className="text-[11px] truncate flex-1">{selected.name}</span>
             <span className="text-[10px] text-zinc-500 shrink-0">{selected.lang}</span>
@@ -134,6 +157,34 @@ export default function VoicePicker({ voices, selectedId, onSelect }: VoicePicke
               placeholder="Rechercher une voix..."
               className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-1.5 text-xs outline-none focus:border-zinc-500 placeholder-zinc-600"
             />
+            {/* Engine filter */}
+            <div className="flex flex-wrap gap-1">
+              <button
+                onClick={() => setEngineFilter(null)}
+                className={`text-[10px] px-2 py-0.5 rounded-full transition-colors ${
+                  !engineFilter ? "bg-zinc-700 text-white" : "text-zinc-500 hover:text-zinc-300"
+                }`}
+              >
+                Tous moteurs
+              </button>
+              {availableEngines.map((eng) => {
+                const style = ENGINE_STYLES[eng];
+                return (
+                  <button
+                    key={eng}
+                    onClick={() => setEngineFilter(engineFilter === eng ? null : eng)}
+                    className={`text-[10px] px-2 py-0.5 rounded-full transition-colors ${
+                      engineFilter === eng
+                        ? `${style?.bg || "bg-zinc-700"} ${style?.text || "text-white"}`
+                        : "text-zinc-500 hover:text-zinc-300"
+                    }`}
+                  >
+                    {style?.label || eng}
+                  </button>
+                );
+              })}
+            </div>
+            {/* Language filter */}
             <div className="flex flex-wrap gap-1">
               <button
                 onClick={() => setLangFilter(null)}
@@ -141,7 +192,7 @@ export default function VoicePicker({ voices, selectedId, onSelect }: VoicePicke
                   !langFilter ? "bg-zinc-700 text-white" : "text-zinc-500 hover:text-zinc-300"
                 }`}
               >
-                Toutes
+                Toutes langues
               </button>
               {POPULAR_LANGS.map((lang) => (
                 <button
@@ -188,7 +239,10 @@ export default function VoicePicker({ voices, selectedId, onSelect }: VoicePicke
                     }`} />
                     {/* Name + ID */}
                     <div className="flex-1 min-w-0">
-                      <div className="text-xs truncate">{voice.name}</div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs truncate">{voice.name}</span>
+                        <EngineBadge engine={voice.engine} />
+                      </div>
                       <div className="text-[10px] text-zinc-600 truncate">{voice.id}</div>
                     </div>
                     {/* Gender label */}
