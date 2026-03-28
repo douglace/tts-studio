@@ -4,6 +4,7 @@ pub mod engine;
 pub mod playback;
 pub mod queue;
 pub mod script;
+pub mod script_parser;
 pub mod text;
 pub mod types;
 
