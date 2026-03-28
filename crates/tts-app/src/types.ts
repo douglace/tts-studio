@@ -26,4 +26,5 @@ export interface AppConfig {
   output_dir: string;
   max_concurrent_jobs: number;
   fish_api_key: string | null;
+  kokoro_endpoint: string | null;
 }

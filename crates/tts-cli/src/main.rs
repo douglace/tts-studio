@@ -100,6 +100,9 @@ async fn main() -> anyhow::Result<()> {
     if let Some(ref api_key) = config.fish_api_key {
         registry.register(Box::new(tts_core::engine::fish_speech::FishSpeechEngine::new(api_key.clone())));
     }
+    if let Some(ref endpoint) = config.kokoro_endpoint {
+        registry.register(Box::new(tts_core::engine::kokoro::KokoroEngine::new(endpoint.clone())));
+    }
 
     match cli.command {
         Commands::Voices { lang, engine } => {

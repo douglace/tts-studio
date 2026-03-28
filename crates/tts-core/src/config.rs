@@ -14,6 +14,7 @@ pub struct Config {
     pub output_dir: PathBuf,
     pub max_concurrent_jobs: usize,
     pub fish_api_key: Option<String>,
+    pub kokoro_endpoint: Option<String>,
 }
 
 impl Default for Config {
@@ -30,6 +31,7 @@ impl Default for Config {
                 .join("tts-studio"),
             max_concurrent_jobs: 2,
             fish_api_key: None,
+            kokoro_endpoint: None,
         }
     }
 }
