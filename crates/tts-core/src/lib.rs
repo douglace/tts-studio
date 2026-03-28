@@ -1,5 +1,6 @@
-pub mod types;
+pub mod audio;
 pub mod engine;
+pub mod types;
 
 pub use types::*;
 pub use engine::{Engine, EngineRegistry};

@@ -13,3 +13,7 @@ uuid = { workspace = true }
 chrono = { workspace = true }
 async-trait = { workspace = true }
 msedge-tts = { workspace = true }
+hound = { workspace = true }
+
+[dev-dependencies]
+tempfile = { workspace = true }
