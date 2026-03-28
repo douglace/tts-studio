@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Voice } from "../types";
+import VoicePicker from "../components/VoicePicker";
 
 const DOT_COLORS = [
   "bg-blue-400",
@@ -356,21 +357,15 @@ export default function ScriptScenesPage() {
                 </div>
                 {editingCharPanel === cv.name && (
                   <div className="px-3 pb-3 space-y-2">
-                    <select
-                      value={cv.voiceId}
-                      onChange={(e) =>
+                    <VoicePicker
+                      voices={voices}
+                      selectedId={cv.voiceId}
+                      onSelect={(voiceId) =>
                         setCharVoices((prev) =>
-                          prev.map((c) => (c.name === cv.name ? { ...c, voiceId: e.target.value } : c))
+                          prev.map((c) => (c.name === cv.name ? { ...c, voiceId } : c))
                         )
                       }
-                      className="w-full bg-zinc-800 border border-zinc-700 rounded px-2 py-1 text-[11px]"
-                    >
-                      {voices.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.name} — {v.lang} ({v.gender})
-                        </option>
-                      ))}
-                    </select>
+                    />
                     <label className="block">
                       <span className="text-[10px] text-zinc-600">Vitesse {cv.speed.toFixed(1)}x</span>
                       <input type="range" min={0.5} max={2} step={0.1} value={cv.speed}

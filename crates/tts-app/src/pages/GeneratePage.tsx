@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import type { Voice } from "../types";
+import VoicePicker from "../components/VoicePicker";
 
 export default function GeneratePage() {
   const [voices, setVoices] = useState<Voice[]>([]);
@@ -12,14 +13,13 @@ export default function GeneratePage() {
   const [format, setFormat] = useState("mp3");
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<string | null>(null);
-  const [langFilter, setLangFilter] = useState<string>("fr");
 
   useEffect(() => {
-    invoke<Voice[]>("list_voices", { lang: langFilter || null }).then((v) => {
+    invoke<Voice[]>("list_voices", { lang: null }).then((v) => {
       setVoices(v);
       if (v.length > 0 && !selectedVoice) setSelectedVoice(v[0].id);
     });
-  }, [langFilter]);
+  }, []);
 
   const handlePreview = async () => {
     if (!selectedVoice) return;
@@ -45,18 +45,11 @@ export default function GeneratePage() {
   return (
     <div className="max-w-2xl space-y-6">
       <h2 className="text-2xl font-bold">Generate Audio</h2>
-      <div className="flex gap-3">
-        <select value={langFilter} onChange={(e) => setLangFilter(e.target.value)}
-          className="bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm">
-          <option value="">All languages</option>
-          <option value="fr">Français</option>
-          <option value="en">English</option>
-        </select>
-        <select value={selectedVoice} onChange={(e) => setSelectedVoice(e.target.value)}
-          className="flex-1 bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm">
-          {voices.map((v) => (<option key={v.id} value={v.id}>{v.id} ({v.gender})</option>))}
-        </select>
-        <button onClick={handlePreview} className="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded text-sm">Preview</button>
+      <div className="flex gap-3 items-start">
+        <div className="flex-1">
+          <VoicePicker voices={voices} selectedId={selectedVoice} onSelect={setSelectedVoice} />
+        </div>
+        <button onClick={handlePreview} className="bg-zinc-800 hover:bg-zinc-700 px-4 py-2 rounded text-sm shrink-0">Preview</button>
       </div>
       <textarea value={text} onChange={(e) => setText(e.target.value)}
         placeholder="Enter text to convert to speech..." rows={8}
