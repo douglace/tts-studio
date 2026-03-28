@@ -1,10 +1,12 @@
 pub mod audio;
+pub mod config;
 pub mod engine;
 pub mod playback;
 pub mod text;
 pub mod types;
 
 pub use types::*;
+pub use config::Config;
 pub use engine::{Engine, EngineRegistry};
 
 pub fn version() -> &'static str {
