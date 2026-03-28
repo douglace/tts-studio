@@ -329,6 +329,11 @@ pub fn run() {
     registry.register(Box::new(EdgeTtsEngine::new()));
 
     let config = Config::load().unwrap_or_default();
+
+    // After edge-tts registration
+    if let Some(ref api_key) = config.fish_api_key {
+        registry.register(Box::new(tts_core::engine::fish_speech::FishSpeechEngine::new(api_key.clone())));
+    }
     let queue = QueueState::load().unwrap_or_default();
 
     tauri::Builder::default()

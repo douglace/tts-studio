@@ -25,4 +25,5 @@ export interface AppConfig {
   default_volume: number;
   output_dir: string;
   max_concurrent_jobs: number;
+  fish_api_key: string | null;
 }

@@ -47,6 +47,17 @@ export default function SettingsPage() {
         <input type="range" min={1} max={5} value={config.max_concurrent_jobs}
           onChange={(e) => setConfig({ ...config, max_concurrent_jobs: parseInt(e.target.value) })} className="w-full" />
       </label>
+      <label className="block space-y-1">
+        <span className="text-sm text-zinc-400">Fish Audio API Key</span>
+        <input
+          type="password"
+          value={config.fish_api_key || ""}
+          onChange={(e) => setConfig({ ...config, fish_api_key: e.target.value || null })}
+          placeholder="Obtenir sur fish.audio (gratuit)"
+          className="w-full bg-zinc-900 border border-zinc-700 rounded px-3 py-2 text-sm"
+        />
+        <span className="text-xs text-zinc-600">Tier gratuit : 10 000 caractères/mois. Voix haute qualité + voice cloning.</span>
+      </label>
       <button onClick={handleSave} className="bg-blue-600 hover:bg-blue-500 px-6 py-2 rounded text-sm font-medium">
         {saved ? "Saved!" : "Save settings"}
       </button>

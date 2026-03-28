@@ -96,6 +96,11 @@ async fn main() -> anyhow::Result<()> {
 
     let config = tts_core::Config::load()?;
 
+    // After the edge-tts registration
+    if let Some(ref api_key) = config.fish_api_key {
+        registry.register(Box::new(tts_core::engine::fish_speech::FishSpeechEngine::new(api_key.clone())));
+    }
+
     match cli.command {
         Commands::Voices { lang, engine } => {
             commands::voices::run(&registry, lang.as_deref(), engine.as_deref()).await?;

@@ -1,4 +1,5 @@
 pub mod edge_tts;
+pub mod fish_speech;
 
 use crate::types::{AudioData, SynthRequest, Voice};
 use anyhow::Result;

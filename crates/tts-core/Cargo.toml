@@ -16,6 +16,7 @@ msedge-tts = { workspace = true }
 hound = { workspace = true }
 rodio = { workspace = true }
 dirs = { workspace = true }
+reqwest = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }
