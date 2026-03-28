@@ -21,3 +21,5 @@ hound = "3.5"
 tempfile = "3"
 rodio = "0.19"
 dirs = "5"
+clap = { version = "4", features = ["derive"] }
+colored = "2"

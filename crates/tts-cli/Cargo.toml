@@ -11,3 +11,5 @@ path = "src/main.rs"
 tts-core = { path = "../tts-core" }
 tokio = { workspace = true }
 anyhow = { workspace = true }
+clap = { workspace = true }
+colored = { workspace = true }
