@@ -13,6 +13,23 @@ struct AppState {
     queue: Mutex<QueueState>,
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
+struct CharacterDto {
+    name: String,
+    voice_id: String,
+    speed: f32,
+    pitch: f32,
+    volume: f32,
+    default_style: Option<String>,
+}
+
+#[derive(serde::Serialize)]
+struct ParsedScriptDto {
+    characters: Vec<String>,
+    elements: Vec<serde_json::Value>,
+    line_count: usize,
+}
+
 #[derive(serde::Serialize)]
 struct VoiceDto {
     id: String,
@@ -208,6 +225,104 @@ async fn save_config(state: State<'_, AppState>, config_json: String) -> Result<
     Ok(())
 }
 
+#[tauri::command]
+async fn parse_script(text: String, state: State<'_, AppState>) -> Result<ParsedScriptDto, String> {
+    let config = state.config.lock().await;
+    let script = tts_core::script_parser::parse_script(&text, None, &config.default_voice)
+        .map_err(|e| e.to_string())?;
+
+    Ok(ParsedScriptDto {
+        characters: script.character_names(),
+        elements: script.elements.iter().map(|e| serde_json::to_value(e).unwrap_or_default()).collect(),
+        line_count: script.line_count(),
+    })
+}
+
+#[tauri::command]
+async fn render_script_audio(
+    state: State<'_, AppState>,
+    text: String,
+    characters: Vec<CharacterDto>,
+    default_pause: f32,
+    format: String,
+) -> Result<String, String> {
+    let config = state.config.lock().await;
+
+    // Parse the script
+    let mut script = tts_core::script_parser::parse_script(&text, None, &config.default_voice)
+        .map_err(|e| e.to_string())?;
+    script.default_pause = default_pause;
+
+    // Override characters with the provided DTOs (voice mappings from the UI)
+    for dto in &characters {
+        if let Some(ch) = script.characters.iter_mut().find(|c| c.name.to_lowercase() == dto.name.to_lowercase()) {
+            // Find the actual voice from the registry
+            let voices = state.registry.all_voices(None).await.map_err(|e| e.to_string())?;
+            if let Some(voice) = voices.into_iter().find(|v| v.id == dto.voice_id) {
+                ch.voice = voice;
+            }
+            ch.speed = dto.speed;
+            ch.pitch = dto.pitch;
+            ch.volume = dto.volume;
+            ch.default_style = dto.default_style.clone();
+        }
+    }
+
+    // Get engine
+    let engine_name = script.characters.first()
+        .map(|c| c.voice.engine.as_str())
+        .unwrap_or(&config.default_engine);
+    let engine = state.registry.get(engine_name)
+        .ok_or_else(|| format!("Engine '{}' not found", engine_name))?;
+
+    // Render
+    let audio = tts_core::script_renderer::render_script(&script, engine, None).await
+        .map_err(|e| e.to_string())?;
+
+    // Export
+    let output_format = tts_core::types::AudioFormat::from_extension(&format)
+        .unwrap_or(tts_core::types::AudioFormat::Mp3);
+
+    config.ensure_output_dir().map_err(|e| e.to_string())?;
+    let path = config.output_dir.join(format!(
+        "script_{}.{}",
+        chrono::Utc::now().format("%Y%m%d_%H%M%S"),
+        output_format.extension()
+    ));
+
+    audio.export(output_format, &path).map_err(|e| e.to_string())?;
+    Ok(path.display().to_string())
+}
+
+#[tauri::command]
+async fn preview_script_line(
+    state: State<'_, AppState>,
+    text: String,
+    voice_id: String,
+    speed: f32,
+    pitch: f32,
+    volume: f32,
+) -> Result<(), String> {
+    let voices = state.registry.all_voices(None).await.map_err(|e| e.to_string())?;
+    let voice = voices.into_iter().find(|v| v.id == voice_id)
+        .ok_or_else(|| format!("Voice '{}' not found", voice_id))?;
+    let engine = state.registry.get(&voice.engine)
+        .ok_or_else(|| format!("Engine '{}' not found", voice.engine))?;
+
+    let request = tts_core::types::SynthRequest {
+        text,
+        voice,
+        speed,
+        pitch,
+        volume,
+        output_format: tts_core::types::AudioFormat::Mp3,
+    };
+
+    let audio = engine.synthesize(&request).await.map_err(|e| e.to_string())?;
+    tts_core::playback::play_audio_async(audio).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let mut registry = EngineRegistry::new();
@@ -232,6 +347,9 @@ pub fn run() {
             clear_queue,
             get_config,
             save_config,
+            parse_script,
+            render_script_audio,
+            preview_script_line,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
