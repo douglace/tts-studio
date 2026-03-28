@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
 import GeneratePage from "./pages/GeneratePage";
 import ScriptPage from "./pages/ScriptPage";
+import ScriptScenesPage from "./pages/ScriptScenesPage";
 import QueuePage from "./pages/QueuePage";
 import VoicesPage from "./pages/VoicesPage";
 import SettingsPage from "./pages/SettingsPage";
@@ -9,6 +10,7 @@ import "./App.css";
 const navItems = [
   { path: "/", label: "Generate", icon: "🎙" },
   { path: "/script", label: "Script", icon: "🎭" },
+  { path: "/scenes", label: "Scènes", icon: "🎬" },
   { path: "/queue", label: "Queue", icon: "📋" },
   { path: "/voices", label: "Voices", icon: "🗣" },
   { path: "/settings", label: "Settings", icon: "⚙" },
@@ -42,6 +44,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<GeneratePage />} />
             <Route path="/script" element={<ScriptPage />} />
+            <Route path="/scenes" element={<ScriptScenesPage />} />
             <Route path="/queue" element={<QueuePage />} />
             <Route path="/voices" element={<VoicesPage />} />
             <Route path="/settings" element={<SettingsPage />} />
